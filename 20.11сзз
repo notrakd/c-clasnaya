@@ -1,0 +1,176 @@
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+class ArraySorter {
+private:
+    int* data = nullptr;
+    size_t length = 0;
+
+public:
+    ArraySorter(const int* source, size_t count) : length(count) {
+        if (length > 0 && source != nullptr) {
+            data = new int[length];
+            for (size_t idx = 0; idx < length; ++idx) {
+                data[idx] = source[idx];
+            }
+        }
+    }
+
+    ~ArraySorter() {
+        delete[] data;
+    }
+
+    int* getData() const {
+        return data;
+    }
+
+    unsigned long runGnomeSort() {
+        unsigned long steps = 0;
+        if (!data || length < 2) {
+            return steps;
+        }
+
+        size_t pos = 0;
+        while (pos < length - 1) {
+            ++steps;
+            if (data[pos] > data[pos + 1]) {
+                swap(data[pos], data[pos + 1]);
+                pos = (pos == 0) ? 1 : pos - 1;
+            } else {
+                ++pos;
+            }
+        }
+        return steps;
+    }
+
+    unsigned long runStupidSort() {
+        unsigned long steps = 0;
+        if (!data || length < 2) {
+            return steps;
+        }
+
+        size_t pos = 0;
+        while (pos < length - 1) {
+            ++steps;
+            if (data[pos] > data[pos + 1]) {
+                swap(data[pos], data[pos + 1]);
+                pos = 0;
+            } else {
+                ++pos;
+            }
+        }
+        return steps;
+    }
+
+    unsigned long runBubbleSort() {
+        unsigned long steps = 0;
+        if (!data || length == 0) {
+            return steps;
+        }
+
+        for (size_t pass = 0; pass < length - 1; ++pass) {
+            bool swapped = false;
+            for (size_t idx = 0; idx < length - 1 - pass; ++idx) {
+                ++steps;
+                if (data[idx] > data[idx + 1]) {
+                    swap(data[idx], data[idx + 1]);
+                    swapped = true;
+                }
+            }
+            if (!swapped) {
+                break;
+            }
+        }
+        return steps;
+    }
+
+    unsigned long runSelectionSort() {
+        unsigned long steps = 0;
+        if (!data || length == 0) {
+            return steps;
+        }
+
+        for (size_t i = 0; i < length - 1; ++i) {
+            size_t smallestIdx = i;
+            for (size_t j = i + 1; j < length; ++j) {
+                ++steps;
+                if (data[j] < data[smallestIdx]) {
+                    smallestIdx = j;
+                }
+            }
+            if (smallestIdx != i) {
+                swap(data[i], data[smallestIdx]);
+            }
+        }
+        return steps;
+    }
+
+    unsigned long runInsertionSort() {
+        unsigned long steps = 0;
+        if (!data || length < 2) {
+            return steps;
+        }
+
+        for (size_t i = 1; i < length; ++i) {
+            int currentVal = data[i];
+            int j = static_cast<int>(i) - 1;
+            while (j >= 0 && data[j] > currentVal) {
+                ++steps;
+                data[j + 1] = data[j];
+                --j;
+            }
+            data[j + 1] = currentVal;
+        }
+        return steps;
+    }
+};
+
+int main() {
+    srand(static_cast<unsigned int>(time(nullptr)));
+    const size_t arraySize = 1000;
+
+    int* baseArray = new int[arraySize];
+    for (size_t i = 0; i < arraySize; ++i) {
+        baseArray[i] = rand() % 10000;
+    }
+
+    int* bufA = new int[arraySize];
+    int* bufB = new int[arraySize];
+    int* bufC = new int[arraySize];
+    int* bufD = new int[arraySize];
+
+    for (size_t i = 0; i < arraySize; ++i) {
+        bufA[i] = baseArray[i];
+        bufB[i] = baseArray[i];
+        bufC[i] = baseArray[i];
+        bufD[i] = baseArray[i];
+    }
+
+    ArraySorter sorterGnome(baseArray, arraySize);
+    ArraySorter sorterStupid(bufA, arraySize);
+    ArraySorter sorterBubble(bufB, arraySize);
+    ArraySorter sorterSelection(bufC, arraySize);
+    ArraySorter sorterInsertion(bufD, arraySize);
+
+    unsigned long countGnome = sorterGnome.runGnomeSort();
+    unsigned long countStupid = sorterStupid.runStupidSort();
+    unsigned long countBubble = sorterBubble.runBubbleSort();
+    unsigned long countSelection = sorterSelection.runSelectionSort();
+    unsigned long countInsertion = sorterInsertion.runInsertionSort();
+
+    cout << "Gnome sort iterations: " << countGnome << '\n';
+    cout << "Stupid sort iterations: " << countStupid << '\n';
+    cout << "Bubble sort iterations: " << countBubble << '\n';
+    cout << "Selection sort iterations: " << countSelection << '\n';
+    cout << "Insertion sort iterations: " << countInsertion << '\n';
+
+    delete[] baseArray;
+    delete[] bufA;
+    delete[] bufB;
+    delete[] bufC;
+    delete[] bufD;
+
+    return 0;
+}
